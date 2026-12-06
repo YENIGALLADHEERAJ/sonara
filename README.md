@@ -10,7 +10,7 @@ Full-stack sentiment analysis web application built with **FastAPI + scikit-lear
 - `data/corpus.json` — scraped review corpus saved by the server
 
 ## Deploy (GitHub Pages)
-Live at https://yenigalladheeraj.github.io/halo-sense/ (Settings > Pages: deploy from branch `main`, `/ (root)`). GitHub Pages is static hosting, so the live site serves `index.html` and uses the in-browser scorer; the trained model and the scrapers need the Python server (see Run Locally).
+Live at https://yenigalladheeraj.github.io/sonara/ (Settings > Pages: deploy from branch `main`, `/ (root)`). GitHub Pages is static hosting, so the live site serves `index.html` and uses the in-browser scorer; the trained model and the scrapers need the Python server (see Run Locally).
 
 ## Run Locally
 ```bash
