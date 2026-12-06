@@ -3,7 +3,7 @@
 Full-stack sentiment analysis web application built with **FastAPI + scikit-learn (TF-IDF + Logistic Regression)** and a single-file **Acid-Lime Editorial** frontend with an animated 4×4 Bayer dither background and a 3D phone (Three.js) that restyles itself to the brand named in the review.
 
 ## Project Structure
-- `index.html` — Mood-reactive frontend (Acid-Lime light & Acid-Noir dark themes, Bayer dither canvas, live scraper UI, batch audit, pipeline inspector)
+- `index.html` — Mood-reactive frontend (Acid-Lime light & Acid-Noir dark themes, Bayer dither canvas, reviews drawer, pipeline inspector)
 - `app.py` — FastAPI backend with TF-IDF (1–2 n-grams) + Logistic Regression model (trained at startup, ~10s; held-out accuracy ~88.6%) and async multi-brand Reddit review scraper
 - `data/amazon_reviews.csv` — 14k-review Amazon sample (from the public `amazon_polarity` set) used for training, alongside the phone-specific seed reviews
 - `requirements.txt` — Python dependencies
