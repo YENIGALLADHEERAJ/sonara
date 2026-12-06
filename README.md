@@ -7,10 +7,10 @@ Full-stack sentiment analysis web application built with **FastAPI + scikit-lear
 - `app.py` — FastAPI backend with TF-IDF (1–2 n-grams) + Logistic Regression model (trained at startup, ~10s; held-out accuracy ~88.6%) and async multi-brand Reddit review scraper
 - `data/amazon_reviews.csv` — 14k-review Amazon sample (from the public `amazon_polarity` set) used for training, alongside the phone-specific seed reviews
 - `requirements.txt` — Python dependencies
-- `render.yaml` — Render deployment blueprint
+- `data/corpus.json` — scraped review corpus saved by the server
 
-## Deploy
-GitHub cannot run the Python server. Deploy on [Render](https://render.com): New > Blueprint > pick this repo; `render.yaml` does the rest. The model trains at startup (~10s).
+## Deploy (GitHub Pages)
+A workflow (`.github/workflows/pages.yml`) publishes `index.html` to GitHub Pages on every push to `main`. GitHub Pages is static hosting, so the live site uses the in-browser scorer; the trained model and the scrapers need the Python server (see Run Locally).
 
 ## Run Locally
 ```bash

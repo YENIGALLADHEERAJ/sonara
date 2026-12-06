@@ -19,5 +19,3 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Saved scraped corpus
-data/corpus.json
