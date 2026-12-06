@@ -1149,6 +1149,15 @@
           return true;
         } catch {
           setApiStatus(false);
+          // No server (e.g. GitHub Pages): load the scraped corpus saved in the repo.
+          try {
+            const r = await fetch('data/corpus.json');
+            if (r.ok) {
+              const saved = await r.json();
+              const have = new Set(state.reviews.map(x => x.id));
+              state.reviews.push(...saved.filter(x => x && x.id && !have.has(x.id)));
+            }
+          } catch {}
           renderCorpus();
           await refreshCorpusMining();
           return false;
@@ -1578,7 +1587,7 @@
             renderCorpus();
             await refreshCorpusMining();
           } catch {
-            if (!silent) setScrapeStatus('Using preloaded 68-review corpus (start the backend for server scraping).');
+            if (!silent) setScrapeStatus('Using the saved review corpus (start the backend for server scraping).');
           }
         } finally {
           btn.disabled = false; btn.textContent = 'Scrape All';
