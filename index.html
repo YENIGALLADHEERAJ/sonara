@@ -527,6 +527,9 @@
         ? window.location.origin
         : 'http://127.0.0.1:8000';
 
+      // GitHub Pages is static hosting: skip server calls there instead of logging 404s.
+      const noServer = /github\.io$/.test(location.hostname);
+
       const state = {
         theme: localStorage.getItem('halo_sense_theme') || 'light',
         mood: 'idle',
@@ -948,6 +951,7 @@
         try {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 2500);
+          if (noServer) throw new Error('static host');
           const res = await fetch(`${base}/health`, { signal: ctrl.signal });
           clearTimeout(timer);
           if (!res.ok) throw new Error('bad status');
@@ -988,6 +992,7 @@
         try {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 4000);
+          if (noServer) throw new Error('static host');
           const res = await fetch(`${base}/predict`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1209,6 +1214,7 @@
         try {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 3500);
+          if (noServer) throw new Error('static host');
           const res = await fetch(`${base}/mine`, { signal: ctrl.signal });
           clearTimeout(timer);
           if (!res.ok) throw new Error('mine failed');
