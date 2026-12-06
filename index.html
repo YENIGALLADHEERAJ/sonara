@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Halo Sense — Multi-Brand Mobile Sentiment</title>
+  <title>Sonara — Hear what owners really feel</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='12' cy='12' r='7.5' stroke='%230A0A0A' stroke-width='2.2'/%3E%3Cellipse cx='12' cy='12' rx='10.5' ry='4' transform='rotate(-24 12 12)' stroke='%230A6836' stroke-width='1.8'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -245,17 +245,21 @@
 
   <!-- Animated 4x4 Ordered Bayer Dither Background -->
   <canvas id="moodCanvas" aria-hidden="true"></canvas>
+  <canvas id="phoneCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;"></canvas>
+  <div id="phoneLabel" aria-hidden="true" style="position:fixed;top:84px;right:7vw;z-index:2;pointer-events:none;" class="font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-[var(--border-ink)] bg-[var(--card-bg)]">Your phone</div>
 
   <!-- Compact Sticky Header -->
   <header class="header-bar sticky top-0 z-30 w-full backdrop-blur-md">
     <div class="max-w-[680px] mx-auto px-5 h-14 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="text-[var(--text-primary)]" aria-hidden="true">
-          <circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2" />
-          <ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-24 12 12)" stroke="var(--accent)" stroke-width="1.6" />
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--text-primary)" />
+          <g stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round">
+            <line x1="8" y1="14" x2="8" y2="18" /><line x1="12.5" y1="10" x2="12.5" y2="22" /><line x1="17" y1="6.5" x2="17" y2="25.5" /><line x1="21.5" y1="11" x2="21.5" y2="21" /><line x1="26" y1="14" x2="26" y2="18" />
+          </g>
         </svg>
-        <span class="text-[15px] font-extrabold tracking-tight">Halo Sense</span>
-        <span class="hidden sm:inline-flex items-center gap-1.5 ml-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border border-[var(--border-soft)] bg-[var(--card-bg)]">
+        <span class="text-[15px] font-extrabold tracking-tight">Sonara</span>
+        <span class="hidden">
           <span id="headerApiDot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
           <span id="headerApiText">Local Engine</span>
         </span>
@@ -278,8 +282,8 @@
     </div>
   </header>
 
-  <!-- Main Above-the-Fold Workspace (max-width 680px) -->
-  <main class="relative z-10 flex-1 w-full max-w-[680px] mx-auto px-5 pt-5 pb-24 flex flex-col justify-start">
+  <!-- Main Workspace -->
+  <main class="relative z-10 flex-1 w-full max-w-[780px] mx-auto px-5 pt-5 pb-24 flex flex-col justify-start">
 
     <!-- Editorial Headline -->
     <div class="mb-4 text-center">
@@ -365,7 +369,7 @@
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2 mb-1.5">
             <span id="verdictModelLabel" class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              TF-IDF + Logistic Regression · 89.4% Val Acc
+              TF-IDF + Logistic Regression · 88.6% Val Acc
             </span>
             <span class="text-[var(--text-muted)]">·</span>
             <span id="verdictMoodDescriptor" class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
@@ -398,6 +402,100 @@
         <!-- Geometric Mood Sculpture -->
         <div class="flex items-center justify-center sm:pl-5 sm:border-l border-[var(--border-soft)] shrink-0">
           <div id="moodSculpture" class="w-20 h-20 rounded-xl bg-[var(--card-subtle)] border-2 border-[var(--border-ink)] flex items-center justify-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- On-Page Scraped Reviews & Website Scraper Hub -->
+    <section id="inlineCorpusSection" hidden class="hidden editorial-card rounded-2xl overflow-hidden mt-5">
+      <div class="px-4 sm:px-5 py-3.5 border-b-2 border-[var(--border-ink)] bg-[var(--card-subtle)] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-extrabold tracking-tight">Scrape a Website</h2>
+          <span id="inlineTotalBadge" class="font-mono tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">68</span>
+        </div>
+        <div class="hidden">
+          <button id="inlineScrapeAllBtn" type="button" class="px-3 py-1.5 rounded-lg border-2 border-[var(--border-ink)] bg-[var(--card-bg)] hover:bg-[var(--accent-soft)] text-xs font-bold">
+            Scrape All
+          </button>
+          <button id="inlineBatchAuditBtn" type="button" class="cta-primary px-3 py-1.5 rounded-lg text-xs font-bold">
+            Batch Audit
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3 border-b border-[var(--border-soft)]">
+        <!-- Search + Custom Website URL Scraper -->
+        <div class="grid grid-cols-1 gap-2.5">
+          <input
+            id="inlineSearchInput"
+            type="text"
+            placeholder="Search scraped reviews, model, or issue..."
+            class="hidden px-3 py-1.5 rounded-lg border-2 border-[var(--border-ink)] bg-[var(--card-bg)] text-xs focus:outline-none"
+          />
+          <div class="flex items-center gap-2">
+            <input
+              id="inlineScrapeUrlInput"
+              type="url"
+              spellcheck="false"
+              placeholder="Scrape any website URL (https://...)"
+              class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border-2 border-[var(--border-ink)] bg-[var(--card-bg)] font-mono text-[11px] focus:outline-none"
+            />
+            <button id="inlineScrapeUrlBtn" type="button" class="px-3 py-1.5 rounded-lg border-2 border-[var(--border-ink)] bg-[var(--card-bg)] hover:bg-[var(--accent-soft)] text-xs font-bold shrink-0">
+              Scrape URL
+            </button>
+          </div>
+        </div>
+
+        <!-- Brand Filter Pills -->
+        <div class="hidden">
+          <button type="button" data-brand="All" class="inline-brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-ink)] bg-[var(--cta-bg)] text-[var(--cta-text)]">All</button>
+          <button type="button" data-brand="Samsung" class="inline-brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-soft)] bg-[var(--card-bg)]">Samsung</button>
+          <button type="button" data-brand="Apple" class="inline-brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-soft)] bg-[var(--card-bg)]">Apple</button>
+          <button type="button" data-brand="Google" class="inline-brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-soft)] bg-[var(--card-bg)]">Google</button>
+          <button type="button" data-brand="OnePlus" class="inline-brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-soft)] bg-[var(--card-bg)]">OnePlus</button>
+          <button type="button" data-brand="Xiaomi" class="inline-brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-soft)] bg-[var(--card-bg)]">Xiaomi</button>
+          <button type="button" data-brand="Others" class="inline-brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-soft)] bg-[var(--card-bg)]">Others</button>
+        </div>
+
+        <!-- Inline Batch Audit Summary -->
+        <div id="inlineBatchSummary" class="hidden p-3 rounded-xl border-2 border-[var(--border-ink)] bg-[var(--card-subtle)] grid grid-cols-4 gap-2 text-center font-mono">
+          <div><div class="text-[10px] text-[var(--text-muted)]">AUDITED</div><div id="inlineAuditTotal" class="text-sm font-bold">0</div></div>
+          <div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">POSITIVE</div><div id="inlineAuditPos" class="text-sm font-bold text-emerald-700 dark:text-emerald-400">0</div></div>
+          <div><div class="text-[10px] text-rose-700 dark:text-rose-400">NEGATIVE</div><div id="inlineAuditNeg" class="text-sm font-bold text-rose-700 dark:text-rose-400">0</div></div>
+          <div><div class="text-[10px] text-[var(--accent)]">AVG CONF</div><div id="inlineAuditConf" class="text-sm font-bold text-[var(--accent)]">0%</div></div>
+        </div>
+
+        <div id="inlineScrapeNotice" class="hidden text-[11px] font-mono text-[var(--text-secondary)]"></div>
+      </div>
+
+      <div id="inlineCorpusList" class="hidden p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[430px] overflow-y-auto"></div>
+    </section>
+
+    <!-- On-Page Text Mining, Preprocessing & Cleaning Dashboard -->
+    <section id="inlineMiningSection" hidden class="hidden editorial-card rounded-2xl overflow-hidden mt-5">
+      <div class="px-4 sm:px-5 py-3.5 border-b-2 border-[var(--border-ink)] bg-[var(--card-subtle)] flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold tracking-tight">Text Mining · Preprocessing · Cleaning</h2>
+          <p class="text-[11px] text-[var(--text-muted)]">Live corpus TF-IDF extraction, HTML/noise cleaning, stopword removal &amp; lemmatization</p>
+        </div>
+        <button id="inlineMineBtn" type="button" class="px-3 py-1.5 rounded-lg border-2 border-[var(--border-ink)] bg-[var(--card-bg)] hover:bg-[var(--accent-soft)] text-xs font-bold shrink-0">
+          Refresh Mine
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-3.5 rounded-xl border-2 border-[var(--border-ink)] bg-[var(--card-subtle)] space-y-2">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">01 · Text Cleaning &amp; Preprocessing</div>
+          <div id="inlinePrepSummary" class="text-xs text-[var(--text-secondary)] space-y-2">
+            Preparing cleaning &amp; preprocessing metrics...
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border-2 border-[var(--border-ink)] bg-[var(--card-subtle)] space-y-2">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">02 · Corpus Text Mining (TF-IDF &amp; Aspects)</div>
+          <div id="inlineMiningSummary" class="text-xs text-[var(--text-secondary)] space-y-2">
+            Mining corpus keywords &amp; aspects...
+          </div>
         </div>
       </div>
     </section>
@@ -558,9 +656,9 @@
     </div>
 
     <!-- Backend Endpoint Config -->
-    <div class="p-4 border-t-2 border-[var(--border-ink)] bg-[var(--card-subtle)] shrink-0 space-y-2.5">
+    <div class="hidden p-4 border-t-2 border-[var(--border-ink)] bg-[var(--card-subtle)] shrink-0 space-y-2.5">
       <div class="flex items-center justify-between">
-        <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">FastAPI Backend URL</span>
+        <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Backend URL</span>
         <span id="apiStatusLabel" class="font-mono text-[11px] font-semibold">Checking...</span>
       </div>
       <div class="flex items-center gap-2">
@@ -592,43 +690,80 @@
         mood: 'idle',
         apiUrl: localStorage.getItem('halo_sense_api_url') || defaultApi,
         apiOnline: false,
-        valAccuracy: 89.4,
+        valAccuracy: 88.6,
         selectedBrand: 'All',
         searchQuery: '',
         showBatchAudit: false,
+        lastPrediction: null,
         reviews: [
-          { id: 's1', brand: 'Samsung', device: 'Galaxy S25 Ultra', source: 'Reddit r/samsung', text: 'The anti-reflective display on the Galaxy S25 Ultra is unreal outdoors, battery easily lasts two days, and One UI feels buttery smooth with zero lag.' },
-          { id: 's2', brand: 'Samsung', device: 'Galaxy Z Fold 6', source: 'Android Authority', text: 'Way too expensive for minor upgrades, the inner screen crease is still noticeable, and battery drain on 5G is frustratingly fast.' },
-          { id: 's3', brand: 'Samsung', device: 'Galaxy S24 Ultra', source: 'Best Buy Verified', text: 'Titanium build feels premium, 5x telephoto camera takes crisp portraits, and the S Pen is genuinely useful for quick notes.' },
-          { id: 's4', brand: 'Samsung', device: 'Galaxy A55', source: 'GSMArena User', text: 'Solid midrange value with a bright AMOLED screen, dependable battery life, and clean build quality that punches above its price.' },
-          { id: 's5', brand: 'Samsung', device: 'Galaxy S24 FE', source: 'Reddit r/GalaxyS24', text: 'Noticeable shutter lag when photographing moving kids, thick bezels for the price, and it gets uncomfortably warm during gaming.' },
-          { id: 's6', brand: 'Samsung', device: 'Galaxy Z Flip 6', source: 'CNET Reader', text: 'After six months the hinge started creaking and a green line appeared down the display. Customer support was slow and unhelpful.' },
-          { id: 'a1', brand: 'Apple', device: 'iPhone 17 Pro', source: 'Reddit r/iphone', text: 'Best video stabilization on any smartphone, insane battery endurance, and iOS animations remain effortlessly fluid.' },
-          { id: 'a2', brand: 'Apple', device: 'iPhone 16 Pro Max', source: 'MacRumors Forum', text: 'Camera control button takes getting used to, but low-light photography, build quality, and ecosystem continuity are unmatched.' },
-          { id: 'a3', brand: 'Apple', device: 'iPhone 16', source: 'Amazon Verified', text: 'Still stuck at a 60Hz display at this price point is disappointing. Charging speed is sluggish compared to every Android flagship.' },
-          { id: 'a4', brand: 'Apple', device: 'iPhone 15 Plus', source: 'Reddit r/apple', text: 'Two-day battery monster with a lightweight aluminum frame and reliable cameras. Zero bloatware and rock-solid performance.' },
-          { id: 'a5', brand: 'Apple', device: 'iPhone 16e', source: 'The Verge Reader', text: 'Overpriced budget model missing MagSafe and ultra-wide camera. Feels like a cash grab with weak value for money.' },
-          { id: 'g1', brand: 'Google', device: 'Pixel 10 Pro', source: 'Reddit r/GooglePixel', text: 'Cleanest Android software experience, instant point-and-shoot still photos with zero shutter lag, and Call Screen saves me from spam daily.' },
-          { id: 'g2', brand: 'Google', device: 'Pixel 9 Pro XL', source: 'Android Central', text: 'Gorgeous Super Actua display, dependable all-day battery life, and seven years of OS updates make it easy to recommend.' },
-          { id: 'g3', brand: 'Google', device: 'Pixel 9a', source: 'Reddit r/GooglePixel', text: 'Unbeatable camera quality under $500, flush camera bar feels comfortable in hand, and software is clean with zero bloatware.' },
-          { id: 'g4', brand: 'Google', device: 'Pixel 9 Pro Fold', source: 'Lifehacker', text: 'Thermal throttling kicks in quickly during video calls, modem reception drops indoors, and charging is painfully slow.' },
-          { id: 'g5', brand: 'Google', device: 'Pixel 8 Pro', source: 'Best Buy Verified', text: 'Fingerprint sensor fails half the time, battery drains overnight on mobile data, and the phone overheats on summer walks.' },
-          { id: 'o1', brand: 'OnePlus', device: 'OnePlus 13', source: 'Reddit r/oneplus', text: '100W fast charging fills the huge silicon-carbon battery in under 35 minutes. Performance is blazing fast and stays cool under load.' },
-          { id: 'o2', brand: 'OnePlus', device: 'OnePlus 13R', source: 'GSMArena User', text: 'Incredible flagship killer value—snappy OxygenOS, bright flat screen, and multi-day battery life without breaking the bank.' },
-          { id: 'o3', brand: 'OnePlus', device: 'OnePlus Open', source: 'Android Authority', text: 'Open Canvas multitasking is the smartest foldable UI on the market, virtually invisible crease, and surprisingly capable Hasselblad cameras.' },
-          { id: 'o4', brand: 'OnePlus', device: 'OnePlus 11', source: 'Reddit r/oneplus', text: 'A dreaded green line showed up after a software update. Service center wait times were awful and updates broke notifications.' },
-          { id: 'o5', brand: 'OnePlus', device: 'OnePlus Nord 4', source: 'Flipkart Verified', text: 'Preinstalled spammy apps and heavy bloatware ruined the clean OxygenOS feel. Camera struggles badly in dim lighting.' },
-          { id: 'x1', brand: 'Xiaomi', device: 'Xiaomi 15 Ultra', source: 'Reddit r/Xiaomi', text: 'Leica optics and the 1-inch main sensor produce DSLR-like portraits. Charging speed and display brightness are phenomenal.' },
-          { id: 'x2', brand: 'Xiaomi', device: 'Xiaomi 15', source: 'Notebookcheck', text: 'Compact flagship that actually fits in one hand, blazing Snapdragon speed, and surprisingly strong battery endurance.' },
-          { id: 'x3', brand: 'Xiaomi', device: 'Redmi Note 14 Pro', source: 'Amazon Verified', text: 'HyperOS is cluttered with ads, push notifications, and heavy bloatware. Frequent micro-stutters make scrolling feel sluggish.' },
-          { id: 'x4', brand: 'Xiaomi', device: 'POCO F7 Pro', source: 'Reddit r/PocoPhones', text: 'Unmatched gaming performance for the price, crisp 120Hz AMOLED panel, and rapid charging right out of the box.' },
-          { id: 'x5', brand: 'Xiaomi', device: 'POCO X6 Pro', source: 'Flipkart Verified', text: 'Aggressive background app killing breaks alarms and messaging, battery drains fast when idle, and the camera is mediocre.' },
-          { id: 'ot1', brand: 'Others', device: 'Nothing Phone (3)', source: 'Reddit r/NothingTech', text: 'Refreshing industrial design, ultra-clean Nothing OS with zero bloatware, and buttery smooth haptics that feel truly thoughtful.' },
-          { id: 'ot2', brand: 'Others', device: 'Vivo X200 Pro', source: 'GSMArena User', text: 'Best zoom camera I have ever used on a smartphone. Battery life is massive and Zeiss color science looks natural and crisp.' },
-          { id: 'ot3', brand: 'Others', device: 'Motorola Razr 50 Ultra', source: 'CNET Reader', text: 'Full-size cover screen is genuinely practical for quick replies, sleek vegan leather grip, and lightweight pocketable form factor.' },
-          { id: 'ot4', brand: 'Others', device: 'Motorola Edge 50 Pro', source: 'Reddit r/motorola', text: 'Software updates are painfully late, camera app lags badly when switching lenses, and curved edges trigger constant accidental touches.' },
-          { id: 'ot5', brand: 'Others', device: 'Sony Xperia 1 VI', source: 'Reddit r/SonyXperia', text: 'Absurdly overpriced for inconsistent auto-mode photos, short software support window, and poor carrier compatibility.' },
-          { id: 'ot6', brand: 'Others', device: 'ASUS Zenfone 11 Ultra', source: 'Android Police', text: 'Disappointed they abandoned the compact size, only two years of Android updates is unacceptable, and low-light photos look muddy.' }
+          { id: 's1', brand: 'Samsung', device: 'Galaxy S25 Ultra', source: 'Reddit r/samsung', aspects: ['Display', 'Battery', 'Performance', 'Software'], text: 'The anti-reflective display on the Galaxy S25 Ultra is unreal outdoors, battery easily lasts two days, and One UI feels buttery smooth with zero lag.' },
+          { id: 's2', brand: 'Samsung', device: 'Galaxy Z Fold 6', source: 'Android Authority', aspects: ['Display', 'Battery', 'Build & Value'], text: 'Way too expensive for minor upgrades, the inner screen crease is still noticeable, and battery drain on 5G is frustratingly fast.' },
+          { id: 's3', brand: 'Samsung', device: 'Galaxy S24 Ultra', source: 'Best Buy Verified', aspects: ['Camera', 'Build & Value'], text: 'Titanium build feels premium, 5x telephoto camera takes crisp portraits, and the S Pen is genuinely useful for quick notes.' },
+          { id: 's4', brand: 'Samsung', device: 'Galaxy A55', source: 'GSMArena User', aspects: ['Display', 'Battery', 'Build & Value'], text: 'Solid midrange value with a bright AMOLED screen, dependable battery life, and clean build quality that punches above its price.' },
+          { id: 's5', brand: 'Samsung', device: 'Galaxy S24 FE', source: 'Reddit r/GalaxyS24', aspects: ['Camera', 'Display', 'Performance'], text: 'Noticeable shutter lag when photographing moving kids, thick bezels for the price, and it gets uncomfortably warm during gaming.' },
+          { id: 's6', brand: 'Samsung', device: 'Galaxy Z Flip 6', source: 'CNET Reader', aspects: ['Display', 'Build & Value'], text: 'After six months the hinge started creaking and a green line appeared down the display. Customer support was slow and unhelpful.' },
+          { id: 'a1', brand: 'Apple', device: 'iPhone 17 Pro', source: 'Reddit r/iphone', aspects: ['Camera', 'Battery', 'Software'], text: 'Best video stabilization on any smartphone, insane battery endurance, and iOS animations remain effortlessly fluid.' },
+          { id: 'a2', brand: 'Apple', device: 'iPhone 16 Pro Max', source: 'MacRumors Forum', aspects: ['Camera', 'Build & Value'], text: 'Camera control button takes getting used to, but low-light photography, build quality, and ecosystem continuity are unmatched.' },
+          { id: 'a3', brand: 'Apple', device: 'iPhone 16', source: 'Amazon Verified', aspects: ['Display', 'Battery', 'Build & Value'], text: 'Still stuck at a 60Hz display at this price point is disappointing. Charging speed is sluggish compared to every Android flagship.' },
+          { id: 'a4', brand: 'Apple', device: 'iPhone 15 Plus', source: 'Reddit r/apple', aspects: ['Battery', 'Camera', 'Software'], text: 'Two-day battery monster with a lightweight aluminum frame and reliable cameras. Zero bloatware and rock-solid performance.' },
+          { id: 'a5', brand: 'Apple', device: 'iPhone 16e', source: 'The Verge Reader', aspects: ['Battery', 'Camera', 'Build & Value'], text: 'Overpriced budget model missing MagSafe and ultra-wide camera. Feels like a cash grab with weak value for money.' },
+          { id: 'g1', brand: 'Google', device: 'Pixel 10 Pro', source: 'Reddit r/GooglePixel', aspects: ['Camera', 'Software'], text: 'Cleanest Android software experience, instant point-and-shoot still photos with zero shutter lag, and Call Screen saves me from spam daily.' },
+          { id: 'g2', brand: 'Google', device: 'Pixel 9 Pro XL', source: 'Android Central', aspects: ['Battery', 'Display', 'Software'], text: 'Gorgeous Super Actua display, dependable all-day battery life, and seven years of OS updates make it easy to recommend.' },
+          { id: 'g3', brand: 'Google', device: 'Pixel 9a', source: 'Reddit r/GooglePixel', aspects: ['Camera', 'Software'], text: 'Unbeatable camera quality under $500, flush camera bar feels comfortable in hand, and software is clean with zero bloatware.' },
+          { id: 'g4', brand: 'Google', device: 'Pixel 9 Pro Fold', source: 'Lifehacker', aspects: ['Battery', 'Camera', 'Performance'], text: 'Thermal throttling kicks in quickly during video calls, modem reception drops indoors, and charging is painfully slow.' },
+          { id: 'g5', brand: 'Google', device: 'Pixel 8 Pro', source: 'Best Buy Verified', aspects: ['Battery', 'Performance'], text: 'Fingerprint sensor fails half the time, battery drains overnight on mobile data, and the phone overheats on summer walks.' },
+          { id: 'o1', brand: 'OnePlus', device: 'OnePlus 13', source: 'Reddit r/oneplus', aspects: ['Battery', 'Performance'], text: '100W fast charging fills the huge silicon-carbon battery in under 35 minutes. Performance is blazing fast and stays cool under load.' },
+          { id: 'o2', brand: 'OnePlus', device: 'OnePlus 13R', source: 'GSMArena User', aspects: ['Battery', 'Display', 'Software'], text: 'Incredible flagship killer value—snappy OxygenOS, bright flat screen, and multi-day battery life without breaking the bank.' },
+          { id: 'o3', brand: 'OnePlus', device: 'OnePlus Open', source: 'Android Authority', aspects: ['Camera', 'Display'], text: 'Open Canvas multitasking is the smartest foldable UI on the market, virtually invisible crease, and surprisingly capable Hasselblad cameras.' },
+          { id: 'o4', brand: 'OnePlus', device: 'OnePlus 11', source: 'Reddit r/oneplus', aspects: ['Display', 'Software'], text: 'A dreaded green line showed up after a software update. Service center wait times were awful and updates broke notifications.' },
+          { id: 'o5', brand: 'OnePlus', device: 'OnePlus Nord 4', source: 'Flipkart Verified', aspects: ['Camera', 'Software'], text: 'Preinstalled spammy apps and heavy bloatware ruined the clean OxygenOS feel. Camera struggles badly in dim lighting.' },
+          { id: 'x1', brand: 'Xiaomi', device: 'Xiaomi 15 Ultra', source: 'Reddit r/Xiaomi', aspects: ['Battery', 'Camera', 'Display'], text: 'Leica optics and the 1-inch main sensor produce DSLR-like portraits. Charging speed and display brightness are phenomenal.' },
+          { id: 'x2', brand: 'Xiaomi', device: 'Xiaomi 15', source: 'Notebookcheck', aspects: ['Battery', 'Performance', 'Build & Value'], text: 'Compact flagship that actually fits in one hand, blazing Snapdragon speed, and surprisingly strong battery endurance.' },
+          { id: 'x3', brand: 'Xiaomi', device: 'Redmi Note 14 Pro', source: 'Amazon Verified', aspects: ['Performance', 'Software'], text: 'HyperOS is cluttered with ads, push notifications, and heavy bloatware. Frequent micro-stutters make scrolling feel sluggish.' },
+          { id: 'x4', brand: 'Xiaomi', device: 'POCO F7 Pro', source: 'Reddit r/PocoPhones', aspects: ['Battery', 'Display', 'Performance'], text: 'Unmatched gaming performance for the price, crisp 120Hz AMOLED panel, and rapid charging right out of the box.' },
+          { id: 'x5', brand: 'Xiaomi', device: 'POCO X6 Pro', source: 'Flipkart Verified', aspects: ['Battery', 'Camera'], text: 'Aggressive background app killing breaks alarms and messaging, battery drains fast when idle, and the camera is mediocre.' },
+          { id: 'ot1', brand: 'Others', device: 'Nothing Phone (3)', source: 'Reddit r/NothingTech', aspects: ['Performance', 'Software'], text: 'Refreshing industrial design, ultra-clean Nothing OS with zero bloatware, and buttery smooth haptics that feel truly thoughtful.' },
+          { id: 'ot2', brand: 'Others', device: 'Vivo X200 Pro', source: 'GSMArena User', aspects: ['Battery', 'Camera'], text: 'Best zoom camera I have ever used on a smartphone. Battery life is massive and Zeiss color science looks natural and crisp.' },
+          { id: 'ot3', brand: 'Others', device: 'Motorola Razr 50 Ultra', source: 'CNET Reader', aspects: ['Display', 'Build & Value'], text: 'Full-size cover screen is genuinely practical for quick replies, sleek vegan leather grip, and lightweight pocketable form factor.' },
+          { id: 'ot4', brand: 'Others', device: 'Motorola Edge 50 Pro', source: 'Reddit r/motorola', aspects: ['Camera', 'Performance', 'Software'], text: 'Software updates are painfully late, camera app lags badly when switching lenses, and curved edges trigger constant accidental touches.' },
+          { id: 'ot5', brand: 'Others', device: 'Sony Xperia 1 VI', source: 'Reddit r/SonyXperia', aspects: ['Camera', 'Software', 'Build & Value'], text: 'Absurdly overpriced for inconsistent auto-mode photos, short software support window, and poor carrier compatibility.' },
+          { id: 'ot6', brand: 'Others', device: 'ASUS Zenfone 11 Ultra', source: 'Android Police', aspects: ['Camera', 'Software', 'Build & Value'], text: 'Disappointed they abandoned the compact size, only two years of Android updates is unacceptable, and low-light photos look muddy.' },
+          { id: 'fb_s1', brand: 'Samsung', device: 'Galaxy S25+', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Display', 'Performance'], text: 'Bright 120Hz AMOLED panel, dependable all-day battery endurance, and snappy One UI performance without overheating.' },
+          { id: 'fb_s2', brand: 'Samsung', device: 'Galaxy S24', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Performance', 'Software'], text: 'Compact flagship size feels effortless in one hand, crisp daylight photos, and smooth software animations.' },
+          { id: 'fb_s3', brand: 'Samsung', device: 'Galaxy A35', source: 'Community Feed (Live)', live: true, aspects: ['Battery'], text: 'Charging speed at 25W feels sluggish in 2026 and the plastic frame picks up scuffs easily.' },
+          { id: 'fb_s4', brand: 'Samsung', device: 'Galaxy S23 Ultra', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Camera'], text: 'Two years later the 10x optical zoom camera still beats newer midrangers and battery lasts comfortably through workdays.' },
+          { id: 'fb_s5', brand: 'Samsung', device: 'Galaxy Z Fold 5', source: 'Community Feed (Live)', live: true, aspects: ['Display'], text: 'Outer cover screen is too narrow for typing fast and dust resistance worries me on beach trips.' },
+          { id: 'fb_s6', brand: 'Samsung', device: 'Galaxy S25 Edge', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Build & Value'], text: 'Ultra-thin titanium chassis looks stunning and lightweight, though battery drains faster during 5G navigation.' },
+          { id: 'fb_a1', brand: 'Apple', device: 'iPhone 16 Pro', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Display', 'Build & Value'], text: 'Smooth 120Hz ProMotion display, crisp low-light portraits, and solid titanium build quality that lasts all day.' },
+          { id: 'fb_a2', brand: 'Apple', device: 'iPhone 15', source: 'Community Feed (Live)', live: true, aspects: ['Display'], text: 'Dynamic Island is handy and USB-C finally simplifies cables, but the 60Hz refresh rate feels dated and sluggish.' },
+          { id: 'fb_a3', brand: 'Apple', device: 'iPhone 16 Plus', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Build & Value'], text: 'Phenomenal two-day battery life and lightweight feel, easily the most dependable iPhone for travel.' },
+          { id: 'fb_a4', brand: 'Apple', device: 'iPhone 14 Pro', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Camera'], text: 'Battery health dropped fast after one year and it gets uncomfortably warm when recording 4K video.' },
+          { id: 'fb_a5', brand: 'Apple', device: 'iPhone 17 Air', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Performance', 'Software'], text: 'Impossibly thin aluminum body with buttery smooth iOS animations, though missing an ultra-wide lens is frustrating.' },
+          { id: 'fb_a6', brand: 'Apple', device: 'iPhone 16 Pro Max', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Performance'], text: 'Unmatched video stabilization and crisp 5x telephoto shots with zero shutter lag.' },
+          { id: 'fb_g1', brand: 'Google', device: 'Pixel 9 Pro', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Software'], text: 'Clean Android software with zero bloatware, instant shutter response, and reliable battery life on Wi-Fi and 5G.' },
+          { id: 'fb_g2', brand: 'Google', device: 'Pixel 8a', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Camera', 'Display'], text: 'Great camera processing for the price, though thick screen bezels and slow 18W charging hold it back.' },
+          { id: 'fb_g3', brand: 'Google', device: 'Pixel 7 Pro', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Performance'], text: 'Modem drops 5G signal indoors, overheats on summer video calls, and fingerprint sensor fails too often.' },
+          { id: 'fb_g4', brand: 'Google', device: 'Pixel 9', source: 'Community Feed (Live)', live: true, aspects: ['Display', 'Performance', 'Software'], text: 'Bright flat OLED screen, super snappy ultrasonic fingerprint unlock, and zero preinstalled bloatware.' },
+          { id: 'fb_g5', brand: 'Google', device: 'Pixel 10 Pro XL', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Camera', 'Performance'], text: 'TSMC Tensor efficiency finally fixed overheating; battery easily lasts all day with crisp telephoto portraits.' },
+          { id: 'fb_g6', brand: 'Google', device: 'Pixel Fold', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Display', 'Performance'], text: 'Heavy brick in the pocket, noticeable thermal throttling, and battery drain when using the inner display.' },
+          { id: 'fb_o1', brand: 'OnePlus', device: 'OnePlus 12', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Display', 'Performance'], text: 'Blazing fast charging, bright curved OLED screen, and smooth multitasking even under heavy gaming load.' },
+          { id: 'fb_o2', brand: 'OnePlus', device: 'OnePlus 12R', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Build & Value'], text: 'Incredible flagship killer battery endurance and 100W fast charging right in the box for half the price.' },
+          { id: 'fb_o3', brand: 'OnePlus', device: 'OnePlus 10 Pro', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Performance', 'Software'], text: 'Overheats quickly during gaming, camera color science looks inconsistent, and software updates arrived late.' },
+          { id: 'fb_o4', brand: 'OnePlus', device: 'OnePlus Nord CE 4', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Display', 'Software'], text: 'Dependable 120Hz AMOLED screen and quick charging, though preinstalled bloatware apps are annoying.' },
+          { id: 'fb_o5', brand: 'OnePlus', device: 'OnePlus 13s', source: 'Community Feed (Live)', live: true, aspects: ['Performance', 'Software'], text: 'Compact Snapdragon powerhouse that stays cool under load with zero lag and clean OxygenOS haptics.' },
+          { id: 'fb_o6', brand: 'OnePlus', device: 'OnePlus 9', source: 'Community Feed (Live)', live: true, aspects: ['Display', 'Software'], text: 'Green line appeared down the screen right after an OTA update and customer support refused free replacement.' },
+          { id: 'fb_x1', brand: 'Xiaomi', device: 'Redmi Note 13 Pro', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Software'], text: 'Too many preinstalled bloatware apps and annoying notification ads out of the box, though charging is fast.' },
+          { id: 'fb_x2', brand: 'Xiaomi', device: 'Xiaomi 14', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Camera', 'Build & Value'], text: 'Compact flagship ergonomics, Leica portrait colors look phenomenal, and 90W charging saves tons of time.' },
+          { id: 'fb_x3', brand: 'Xiaomi', device: 'POCO F6', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Display', 'Performance'], text: 'Unbeatable Snapdragon gaming speed for the money, bright 120Hz display, and dependable battery life.' },
+          { id: 'fb_x4', brand: 'Xiaomi', device: 'Redmi 13C', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Software'], text: 'Sluggish performance, blurry low-light photos, and cluttered UI ads everywhere make it frustrating to use.' },
+          { id: 'fb_x5', brand: 'Xiaomi', device: 'Xiaomi 14 Ultra', source: 'Community Feed (Live)', live: true, aspects: ['Camera'], text: 'Variable aperture camera sensor delivers crisp DSLR-like bokeh and super bright outdoors visibility.' },
+          { id: 'fb_x6', brand: 'Xiaomi', device: 'POCO M6 Pro', source: 'Community Feed (Live)', live: true, aspects: ['Performance'], text: 'Aggressive background app killing breaks notifications and micro-stutters happen whenever switching apps.' },
+          { id: 'fb_ot1', brand: 'Others', device: 'Nothing Phone (2a)', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Software'], text: 'Refreshing lightweight design, clean software experience, and impressive battery life for a midrange smartphone.' },
+          { id: 'fb_ot2', brand: 'Others', device: 'Vivo X100 Pro', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Camera'], text: 'Zeiss telephoto portraits are unbeatable and the 5400mAh battery easily powers through heavy camera days.' },
+          { id: 'fb_ot3', brand: 'Others', device: 'Motorola Edge 40', source: 'Community Feed (Live)', live: true, aspects: ['Display', 'Software'], text: 'Curved screen causes constant accidental touches and only receiving one slow OS update is unacceptable.' },
+          { id: 'fb_ot4', brand: 'Others', device: 'Nothing Phone (3a) Pro', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Software', 'Build & Value'], text: 'Clean Nothing OS with zero bloatware, crisp periscope zoom camera, and solid build quality for the price.' },
+          { id: 'fb_ot5', brand: 'Others', device: 'Sony Xperia 5 V', source: 'Community Feed (Live)', live: true, aspects: ['Camera', 'Software', 'Build & Value'], text: 'Overpriced for basic auto-mode photos, short software support window, and sluggish customer service.' },
+          { id: 'fb_ot6', brand: 'Others', device: 'ASUS ROG Phone 9', source: 'Community Feed (Live)', live: true, aspects: ['Battery', 'Display', 'Performance'], text: 'Blazing fast 165Hz AMOLED display, zero thermal throttling during long gaming sessions, and massive battery endurance.' }
         ]
       };
 
@@ -758,10 +893,91 @@
         muddy: -2.0, poor: -2.2, weak: -1.9, terrible: -2.6, worst: -2.8, waste: -2.6, refund: -2.2, buggy: -2.3
       };
 
+      const CONTRACTIONS = {
+        "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "isn't": 'is not',
+        "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not', "won't": 'will not',
+        "can't": 'cannot', "couldn't": 'could not', "shouldn't": 'should not', "wouldn't": 'would not',
+        "haven't": 'have not', "hasn't": 'has not', "it's": 'it is', "that's": 'that is',
+        "i'm": 'i am', "i've": 'i have', "i'll": 'i will', "they're": 'they are'
+      };
+      const PRESERVE_TERMS = new Set(['ios','macos','oxygenos','hyperos','amoled','oled','120hz','60hz','90hz','magsafe','wireless','glass','less','lens','always','plus','asus','exynos','snapdragon','bionic','pixel','galaxy','iphone','oneplus','xiaomi','nothing','focus','fast','best','worst','fps','usb','5g']);
+      const ASPECT_PATTERNS = {
+        'Battery': ['battery','charging','charge','mah','watt','100w','drain','endurance','overnight','magsafe'],
+        'Camera': ['camera','photo','portrait','zoom','telephoto','shutter','low-light','video','sensor','leica','zeiss','lens','selfie'],
+        'Display': ['display','screen','amoled','oled','120hz','60hz','brightness','crease','bezel','green line','anti-reflective','panel'],
+        'Performance': ['snapdragon','tensor','processor','chip','lag','smooth','gaming','overheat','thermal','throttling','stutter','speed','snappy'],
+        'Software': ['ios','one ui','oxygenos','hyperos','android','bloatware','ads','update','bug','buggy','call screen','software','haptics'],
+        'Build & Value': ['price','expensive','overpriced','value','worth','titanium','aluminum','hinge','lightweight','compact','budget','build','refund']
+      };
+
+      function cleanTextDetailed(text) {
+        const raw = text || '';
+        const rawChars = raw.length;
+        const htmlMatches = raw.match(/<[^>]+>/g) || [];
+        let s = raw.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+        const urlMatches = s.match(/https?:\/\/\S+|www\.\S+/gi) || [];
+        s = s.replace(/https?:\/\/\S+|www\.\S+/gi, ' ');
+        const mentionMatches = s.match(/\S+@\S+|@[a-zA-Z0-9_]+/g) || [];
+        s = s.replace(/\S+@\S+|@[a-zA-Z0-9_]+/g, ' ').toLowerCase();
+        let contractionsExpanded = 0;
+        for (const [k, v] of Object.entries(CONTRACTIONS)) {
+          const re = new RegExp(`\\b${k.replace("'", "\\'")}\\b`, 'g');
+          const m = s.match(re);
+          if (m) {
+            contractionsExpanded += m.length;
+            s = s.replace(re, v);
+          }
+        }
+        const cleaned = s.replace(/[^a-z0-9'\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+        const cleanedChars = cleaned.length;
+        const noisePct = rawChars ? +Math.max(0, ((rawChars - cleanedChars) / rawChars) * 100).toFixed(1) : 0;
+        return {
+          cleaned_text: cleaned,
+          cleaning_stats: {
+            raw_chars: rawChars,
+            cleaned_chars: cleanedChars,
+            html_tags_removed: htmlMatches.length,
+            urls_removed: urlMatches.length,
+            mentions_removed: mentionMatches.length,
+            contractions_expanded: contractionsExpanded,
+            noise_reduction_pct: noisePct
+          }
+        };
+      }
+
+      function lemmatizeToken(word) {
+        const w = word.replace(/^['-]+|['-]+$/g, '');
+        if (w.length <= 3 || PRESERVE_TERMS.has(w) || /^\d+$/.test(w)) return w;
+        if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
+        if (/(sses|shes|ches|xes)$/.test(w)) return w.slice(0, -2);
+        if (w.endsWith('s') && !/(ss|us|is|os)$/.test(w) && w.length > 4) return w.slice(0, -1);
+        if (w.endsWith('ing') && w.length > 5) {
+          const stem = w.slice(0, -3);
+          return stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2] ? stem.slice(0, -1) : stem;
+        }
+        if (w.endsWith('ed') && w.length > 4) {
+          const stem = w.slice(0, -2);
+          return stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2] ? stem.slice(0, -1) : stem;
+        }
+        if (w.endsWith('ly') && w.length > 5) return w.slice(0, -2);
+        return w;
+      }
+
+      function extractAspects(text) {
+        const lower = (text || '').toLowerCase();
+        const found = Object.entries(ASPECT_PATTERNS)
+          .filter(([, kws]) => kws.some(kw => lower.includes(kw)))
+          .map(([aspect]) => aspect);
+        return found.length ? found : ['General'];
+      }
+
       function localPredict(text) {
-        const norm = text.toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/[^a-z0-9'\s-]/g, ' ').replace(/\s+/g, ' ').trim();
-        const words = norm ? norm.split(' ') : [];
+        const cleanInfo = cleanTextDetailed(text);
+        const norm = cleanInfo.cleaned_text;
+        const words = norm ? norm.split(' ').filter(w => w.replace(/^['-]+|['-]+$/g, '').length > 1) : [];
         const tokens = words.filter(w => w.length > 2 && !STOPWORDS.has(w));
+        const lemmas = tokens.map(lemmatizeToken);
+        const uniqueLemmas = Array.from(new Set(lemmas));
         let score = 0.12;
         const hits = new Map();
 
@@ -795,8 +1011,95 @@
           negative: +((1 - posProb) * 100).toFixed(1),
           val_accuracy: state.valAccuracy,
           normalized_text: norm,
+          cleaned_text: norm,
+          cleaning_stats: cleanInfo.cleaning_stats,
+          preprocessing_stats: {
+            raw_tokens: words.length,
+            filtered_tokens: tokens.length,
+            stopwords_removed: Math.max(0, words.length - tokens.length),
+            unique_lemmas: uniqueLemmas.length,
+            lexical_diversity: lemmas.length ? +(uniqueLemmas.length / lemmas.length).toFixed(2) : 0
+          },
           tokens: tokens.slice(0, 60),
+          lemmas: uniqueLemmas.slice(0, 60),
+          aspects: extractAspects(text),
           signals
+        };
+      }
+
+      function localMineCorpus() {
+        const docs = state.reviews || [];
+        if (!docs.length) return { total_reviews: 0, live_reviews: 0, positive_pct: 0, cleaning_summary: {}, top_keywords: [], aspect_breakdown: [], brand_breakdown: [] };
+        let totalRawChars = 0, totalCleanedChars = 0, totalTokens = 0, posCount = 0;
+        const allLemmas = new Set();
+        const brandStats = {};
+        const aspectStats = {};
+        const docTokensList = [];
+        const df = new Map();
+
+        for (const r of docs) {
+          const pred = localPredict(r.text);
+          totalRawChars += pred.cleaning_stats.raw_chars;
+          totalCleanedChars += pred.cleaning_stats.cleaned_chars;
+          totalTokens += pred.preprocessing_stats.filtered_tokens;
+          pred.lemmas.forEach(l => allLemmas.add(l));
+          const isPos = (r.label !== undefined ? r.label === 1 : pred.label === 'Positive');
+          if (isPos) posCount++;
+
+          const b = r.brand || 'Others';
+          if (!brandStats[b]) brandStats[b] = { brand: b, total: 0, positive: 0, negative: 0 };
+          brandStats[b].total++;
+          brandStats[b][isPos ? 'positive' : 'negative']++;
+
+          for (const asp of (r.aspects && r.aspects.length ? r.aspects : pred.aspects)) {
+            if (!aspectStats[asp]) aspectStats[asp] = { aspect: asp, mentions: 0, positive: 0, negative: 0 };
+            aspectStats[asp].mentions++;
+            aspectStats[asp][isPos ? 'positive' : 'negative']++;
+          }
+
+          const uniqDoc = new Set(pred.tokens);
+          docTokensList.push(pred.tokens);
+          uniqDoc.forEach(t => df.set(t, (df.get(t) || 0) + 1));
+        }
+
+        const tfidfTotals = new Map();
+        const N = docs.length;
+        for (const toks of docTokensList) {
+          if (!toks.length) continue;
+          const counts = new Map();
+          toks.forEach(t => counts.set(t, (counts.get(t) || 0) + 1));
+          counts.forEach((cnt, t) => {
+            const tf = 1 + Math.log(cnt);
+            const idf = Math.log((1 + N) / (1 + (df.get(t) || 1))) + 1;
+            tfidfTotals.set(t, (tfidfTotals.get(t) || 0) + (tf * idf) / toks.length);
+          });
+        }
+
+        const top_keywords = Array.from(tfidfTotals.entries())
+          .map(([term, total]) => ({ term, tfidf: +(total / N).toFixed(4) }))
+          .sort((a, b) => b.tfidf - a.tfidf)
+          .slice(0, 14);
+
+        return {
+          total_reviews: N,
+          live_reviews: docs.filter(r => r.live).length,
+          positive_count: posCount,
+          negative_count: N - posCount,
+          positive_pct: +((posCount / N) * 100).toFixed(1),
+          cleaning_summary: {
+            total_raw_chars: totalRawChars,
+            total_cleaned_chars: totalCleanedChars,
+            total_tokens: totalTokens,
+            unique_lemmas: allLemmas.size,
+            vocab_size: df.size
+          },
+          top_keywords,
+          brand_breakdown: Object.values(brandStats)
+            .map(v => ({ ...v, pos_pct: +((v.positive / v.total) * 100).toFixed(1) }))
+            .sort((a, b) => b.total - a.total),
+          aspect_breakdown: Object.values(aspectStats)
+            .map(v => ({ ...v, pos_pct: +((v.positive / v.mentions) * 100).toFixed(1) }))
+            .sort((a, b) => b.mentions - a.mentions)
         };
       }
 
@@ -807,7 +1110,7 @@
         state.apiOnline = online;
         if (online) {
           headerApiDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-          headerApiText.textContent = 'FastAPI Live';
+          headerApiText.textContent = 'Server Live';
           dockApiDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
           apiStatusLabel.textContent = 'Connected · Live';
         } else {
@@ -829,7 +1132,6 @@
           const data = await res.json();
           if (data.val_accuracy) state.valAccuracy = data.val_accuracy;
           setApiStatus(true);
-          // Sync reviews from backend if available
           try {
             const revRes = await fetch(`${base}/reviews`);
             if (revRes.ok) {
@@ -840,9 +1142,15 @@
               }
             }
           } catch {}
+          if (state.reviews.length < 80) {
+            await runScrapeAll({ silent: true });
+          }
+          await refreshCorpusMining();
           return true;
         } catch {
           setApiStatus(false);
+          renderCorpus();
+          await refreshCorpusMining();
           return false;
         }
       }
@@ -908,6 +1216,7 @@
       }
 
       function renderResult(res) {
+        state.lastPrediction = res;
         const isPos = res.label === 'Positive';
         applyMood(isPos ? 'positive' : 'negative');
 
@@ -984,6 +1293,8 @@
               </div>`;
             }).join('')
           : '<p class="text-xs text-[var(--text-muted)]">No strong lexical n-gram signals detected.</p>';
+
+        refreshCorpusMining();
       }
 
       // =========================================================================
@@ -1000,10 +1311,14 @@
 
       function renderCorpus() {
         corpusCountBadge.textContent = String(state.reviews.length);
-        const items = getFilteredReviews();
+        const inlineTotalBadge = document.getElementById('inlineTotalBadge');
+        if (inlineTotalBadge) inlineTotalBadge.textContent = String(state.reviews.length);
+
+        const all = getFilteredReviews();
+        const items = all.slice(0, 200); // render cap: thousands of cards would freeze the page
         let posCount = 0, negCount = 0, totalConf = 0;
 
-        corpusList.innerHTML = items.map(r => {
+        const cardsHtml = items.map(r => {
           let badge = '';
           if (state.showBatchAudit) {
             const pred = localPredict(r.text);
@@ -1013,7 +1328,7 @@
             badge = `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full ${isPos ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300'}">${pred.label} ${pred.confidence.toFixed(0)}%</span>`;
           }
           const liveTag = r.live ? `<span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">LIVE</span>` : '';
-          const aspectTags = (r.aspects || []).slice(0, 2).map(a => `<span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-[var(--card-subtle)] border border-[var(--border-soft)] text-[var(--text-muted)]">${escapeHtml(a)}</span>`).join('');
+          const aspectTags = (r.aspects || extractAspects(r.text)).slice(0, 2).map(a => `<span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-[var(--card-subtle)] border border-[var(--border-soft)] text-[var(--text-muted)]">${escapeHtml(a)}</span>`).join('');
           return `
             <button type="button" data-rev-id="${escapeHtml(r.id)}" class="rev-item w-full text-left p-3.5 rounded-xl border-2 border-[var(--border-ink)] bg-[var(--card-bg)] hover:bg-[var(--card-subtle)] transition-colors">
               <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -1029,27 +1344,42 @@
               <div class="mt-1.5 font-mono text-[10px] text-[var(--text-muted)]">${escapeHtml(r.source)}</div>
             </button>
           `;
-        }).join('') || '<p class="text-xs text-[var(--text-muted)] text-center py-8">No matching mobile reviews found.</p>';
+        }).join('') || '<p class="text-xs text-[var(--text-muted)] text-center py-8 col-span-full">No matching mobile reviews found.</p>';
 
+        corpusList.innerHTML = cardsHtml + (all.length > items.length ? `<p class="text-[11px] text-[var(--text-muted)] text-center py-3 col-span-full">Showing ${items.length} of ${all.length} reviews - use search or a brand filter to narrow.</p>` : '');
+        const inlineCorpusList = document.getElementById('inlineCorpusList'); // hidden on the page, so left unrendered
+
+        const inlineBatchSummary = document.getElementById('inlineBatchSummary');
         if (state.showBatchAudit && items.length) {
           batchSummary.classList.remove('hidden');
           document.getElementById('auditTotal').textContent = String(items.length);
           document.getElementById('auditPos').textContent = String(posCount);
           document.getElementById('auditNeg').textContent = String(negCount);
           document.getElementById('auditConf').textContent = `${(totalConf / items.length).toFixed(1)}%`;
+          if (inlineBatchSummary) {
+            inlineBatchSummary.classList.remove('hidden');
+            document.getElementById('inlineAuditTotal').textContent = String(items.length);
+            document.getElementById('inlineAuditPos').textContent = String(posCount);
+            document.getElementById('inlineAuditNeg').textContent = String(negCount);
+            document.getElementById('inlineAuditConf').textContent = `${(totalConf / items.length).toFixed(1)}%`;
+          }
         } else {
           batchSummary.classList.add('hidden');
+          if (inlineBatchSummary) inlineBatchSummary.classList.add('hidden');
         }
 
-        corpusList.querySelectorAll('.rev-item').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const found = state.reviews.find(x => x.id === btn.getAttribute('data-rev-id'));
-            if (found) {
-              reviewInput.value = found.text;
-              updateCounters();
-              closeDrawers();
-              analyzeBtn.click();
-            }
+        [corpusList, inlineCorpusList].filter(Boolean).forEach(container => {
+          container.querySelectorAll('.rev-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const found = state.reviews.find(x => x.id === btn.getAttribute('data-rev-id'));
+              if (found) {
+                reviewInput.value = found.text;
+                updateCounters();
+                closeDrawers();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                analyzeBtn.click();
+              }
+            });
           });
         });
       }
@@ -1080,49 +1410,256 @@
 
       async function refreshCorpusMining() {
         const box = document.getElementById('corpusMiningBody');
+        const inlinePrep = document.getElementById('inlinePrepSummary');
+        const inlineMine = document.getElementById('inlineMiningSummary');
         const btn = document.getElementById('mineCorpusBtn');
+        const inlineBtn = document.getElementById('inlineMineBtn');
         btn.disabled = true;
         btn.textContent = 'Mining...';
+        if (inlineBtn) { inlineBtn.disabled = true; inlineBtn.textContent = 'Mining...'; }
+
+        let m;
         const base = state.apiUrl.replace(/\/+$/, '');
         try {
-          const res = await fetch(`${base}/mine`);
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 3500);
+          const res = await fetch(`${base}/mine`, { signal: ctrl.signal });
+          clearTimeout(timer);
           if (!res.ok) throw new Error('mine failed');
-          const m = await res.json();
-          const cs = m.cleaning_summary || {};
-          const kwHtml = (m.top_keywords || []).slice(0, 10).map(k =>
-            `<span class="px-2 py-0.5 rounded-md font-mono text-[10px] bg-[var(--card-subtle)] border border-[var(--border-soft)]">${escapeHtml(k.term)} <span class="text-[var(--accent)]">${k.tfidf.toFixed(2)}</span></span>`
+          m = await res.json();
+        } catch {
+          m = localMineCorpus();
+        }
+
+        const cs = m.cleaning_summary || {};
+        const kwHtml = (m.top_keywords || []).slice(0, 10).map(k =>
+          `<span class="px-2 py-0.5 rounded-md font-mono text-[10px] bg-[var(--card-bg)] border border-[var(--border-soft)]">${escapeHtml(k.term)} <span class="text-[var(--accent)]">${k.tfidf.toFixed(2)}</span></span>`
+        ).join('');
+        const aspHtml = (m.aspect_breakdown || []).slice(0, 6).map(a =>
+          `<div class="flex items-center justify-between font-mono text-[10px]">
+            <span>${escapeHtml(a.aspect)} (${a.mentions})</span>
+            <span class="text-[var(--accent)] font-bold">${a.pos_pct}% pos</span>
+          </div>`
+        ).join('');
+        const brandHtml = (m.brand_breakdown || []).map(b =>
+          `<span class="px-2 py-0.5 rounded font-mono text-[10px] border border-[var(--border-soft)] bg-[var(--card-bg)]">${escapeHtml(b.brand)}: ${b.total} (${b.pos_pct}%+)</span>`
+        ).join('');
+
+        const miningHtml = `
+          <div class="font-mono text-[10px] text-[var(--text-secondary)]">
+            <strong>${m.total_reviews}</strong> reviews (${m.live_reviews} live) · <strong>${m.positive_pct}%</strong> positive · <strong>${cs.unique_lemmas || 0}</strong> unique lemmas · vocab <strong>${cs.vocab_size || 0}</strong>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] text-[var(--text-muted)] mb-1">Top TF-IDF Mined Terms:</div>
+            <div class="flex flex-wrap gap-1">${kwHtml}</div>
+          </div>
+          <div class="space-y-1 pt-1 border-t border-[var(--border-soft)]">
+            <div class="font-mono text-[10px] text-[var(--text-muted)]">Aspect Sentiment Split:</div>
+            ${aspHtml}
+          </div>
+          <div class="pt-1 border-t border-[var(--border-soft)]">
+            <div class="font-mono text-[10px] text-[var(--text-muted)] mb-1">Brand Coverage:</div>
+            <div class="flex flex-wrap gap-1">${brandHtml}</div>
+          </div>
+        `;
+        box.innerHTML = miningHtml;
+        if (inlineMine) inlineMine.innerHTML = miningHtml;
+
+        if (inlinePrep) {
+          const lp = state.lastPrediction || localPredict(state.reviews[0]?.text || '');
+          const lClean = lp.cleaning_stats || {};
+          const lPrep = lp.preprocessing_stats || {};
+          const lemmasPreview = (lp.lemmas || []).slice(0, 14).map(l =>
+            `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] bg-[var(--card-bg)] border border-[var(--border-soft)]">${escapeHtml(l)}</span>`
           ).join('');
-          const aspHtml = (m.aspect_breakdown || []).slice(0, 6).map(a =>
-            `<div class="flex items-center justify-between font-mono text-[10px]">
-              <span>${escapeHtml(a.aspect)} (${a.mentions})</span>
-              <span class="text-[var(--accent)] font-bold">${a.pos_pct}% pos</span>
-            </div>`
-          ).join('');
-          const brandHtml = (m.brand_breakdown || []).map(b =>
-            `<span class="px-2 py-0.5 rounded font-mono text-[10px] border border-[var(--border-soft)]">${escapeHtml(b.brand)}: ${b.total} (${b.pos_pct}%+)</span>`
-          ).join('');
-          box.innerHTML = `
+          inlinePrep.innerHTML = `
             <div class="font-mono text-[10px] text-[var(--text-secondary)]">
-              <strong>${m.total_reviews}</strong> reviews (${m.live_reviews} live) · <strong>${m.positive_pct}%</strong> positive · <strong>${cs.unique_lemmas || 0}</strong> unique lemmas · vocab <strong>${cs.vocab_size || 0}</strong>
+              Corpus cleaned: <strong>${(cs.total_raw_chars || 0).toLocaleString()}</strong> raw → <strong>${(cs.total_cleaned_chars || 0).toLocaleString()}</strong> clean chars · <strong>${(cs.total_tokens || 0).toLocaleString()}</strong> filtered tokens
             </div>
-            <div>
-              <div class="font-mono text-[10px] text-[var(--text-muted)] mb-1">Top TF-IDF Mined Terms:</div>
-              <div class="flex flex-wrap gap-1">${kwHtml}</div>
-            </div>
-            <div class="space-y-1 pt-1 border-t border-[var(--border-soft)]">
-              <div class="font-mono text-[10px] text-[var(--text-muted)]">Aspect Sentiment Split:</div>
-              ${aspHtml}
-            </div>
-            <div class="pt-1 border-t border-[var(--border-soft)]">
-              <div class="font-mono text-[10px] text-[var(--text-muted)] mb-1">Brand Coverage:</div>
-              <div class="flex flex-wrap gap-1">${brandHtml}</div>
+            <div class="p-2.5 rounded-lg border border-[var(--border-soft)] bg-[var(--card-bg)] space-y-1">
+              <div class="font-mono text-[10px] text-[var(--accent)] font-bold">
+                Sample Pipeline (${lClean.raw_chars || 0}c → ${lClean.cleaned_chars || 0}c · -${lPrep.stopwords_removed || 0} stopwords · ${lPrep.unique_lemmas || 0} lemmas)
+              </div>
+              <div class="font-mono text-[11px] text-[var(--text-secondary)] line-clamp-2">${escapeHtml(lp.cleaned_text || lp.normalized_text || '')}</div>
+              <div class="flex flex-wrap gap-1 pt-1">${lemmasPreview}</div>
             </div>
           `;
+        }
+
+        btn.disabled = false;
+        btn.textContent = 'Refresh Mine';
+        if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.textContent = 'Refresh Mine'; }
+      }
+
+      function setScrapeStatus(msg) {
+        scrapeNotice.classList.remove('hidden');
+        scrapeNotice.textContent = msg;
+        const inlineNotice = document.getElementById('inlineScrapeNotice');
+        if (inlineNotice) {
+          inlineNotice.classList.remove('hidden');
+          inlineNotice.textContent = msg;
+        }
+      }
+
+      function inferBrandClient(text) {
+        const lower = (text || '').toLowerCase();
+        if (/galaxy|samsung|one ui|z fold|z flip/.test(lower)) return 'Samsung';
+        if (/iphone|magsafe|ios /.test(lower)) return 'Apple';
+        if (/pixel|tensor/.test(lower)) return 'Google';
+        if (/oneplus|oxygenos|nord/.test(lower)) return 'OnePlus';
+        if (/xiaomi|redmi|poco|hyperos/.test(lower)) return 'Xiaomi';
+        return 'Others';
+      }
+
+      async function runScrapeAll({ silent = false } = {}) {
+        const btn = document.getElementById('scrapeLiveBtn');
+        const inlineBtn = document.getElementById('inlineScrapeAllBtn');
+        if (!silent) {
+          btn.disabled = true; btn.textContent = 'Scraping...';
+          if (inlineBtn) { inlineBtn.disabled = true; inlineBtn.textContent = 'Scraping...'; }
+          setScrapeStatus('Scraping all mobile review feeds & cleaning text...');
+        }
+        const base = state.apiUrl.replace(/\/+$/, '');
+        try {
+          const res = await fetch(`${base}/scrape`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ limit_per_brand: 50, scrape_all: true })
+          });
+          if (!res.ok) throw new Error('Scrape failed');
+          const data = await res.json();
+          if (Array.isArray(data.reviews)) state.reviews = data.reviews;
+          if (!silent) setScrapeStatus(`Scraped ${data.scraped_count} fresh reviews (${data.source_mode}) · Total: ${state.reviews.length}.`);
+          renderCorpus();
+          await refreshCorpusMining();
         } catch {
-          box.innerHTML = '<span class="text-xs text-[var(--text-muted)]">Connect FastAPI backend to compute live corpus TF-IDF mining.</span>';
+          // Client-side CORS RSS fallback (for static GitHub Pages)
+          try {
+            const feeds = [
+              ['9to5Google Live', 'https://9to5google.com/feed/'],
+              ['9to5Mac Live', 'https://9to5mac.com/feed/'],
+              ['AndroidPolice Live', 'https://www.androidpolice.com/feed/']
+            ];
+            let added = 0;
+            const seen = new Set(state.reviews.map(r => r.text.slice(0, 80).toLowerCase()));
+            for (const [src, url] of feeds) {
+              try {
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                const r = await fetch(proxyUrl);
+                if (!r.ok) continue;
+                const xml = await r.text();
+                const doc = new DOMParser().parseFromString(xml, 'text/xml');
+                const items = Array.from(doc.querySelectorAll('item')).slice(0, 20);
+                for (const it of items) {
+                  const title = (it.querySelector('title')?.textContent || '').trim();
+                  const desc = (it.querySelector('description')?.textContent || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                  const txt = `${title}. ${desc}`.slice(0, 320);
+                  if (txt.length < 45) continue;
+                  const key = txt.slice(0, 80).toLowerCase();
+                  if (seen.has(key)) continue;
+                  seen.add(key);
+                  const brand = inferBrandClient(txt);
+                  const pred = localPredict(txt);
+                  state.reviews.unshift({
+                    id: `web_rss_${added}_${Date.now()}`,
+                    brand,
+                    device: `${brand} Mobile`,
+                    source: src,
+                    label: pred.label === 'Positive' ? 1 : 0,
+                    aspects: pred.aspects,
+                    text: txt,
+                    live: true
+                  });
+                  added++;
+                }
+              } catch {}
+            }
+            if (!silent) setScrapeStatus(`Scraped ${added} live reviews via browser RSS fallback · Total: ${state.reviews.length}.`);
+            renderCorpus();
+            await refreshCorpusMining();
+          } catch {
+            if (!silent) setScrapeStatus('Using preloaded 68-review corpus (start the backend for server scraping).');
+          }
         } finally {
-          btn.disabled = false;
-          btn.textContent = 'Refresh Mine';
+          btn.disabled = false; btn.textContent = 'Scrape All';
+          if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.textContent = 'Scrape All'; }
+        }
+      }
+
+      async function runScrapeUrl(rawUrl) {
+        const targetUrl = (rawUrl || '').trim();
+        if (!targetUrl) {
+          setScrapeStatus('Paste a website URL (e.g. https://9to5google.com/ or https://www.gsmarena.com/...) to scrape.');
+          return;
+        }
+        const btn = document.getElementById('scrapeUrlBtn');
+        const inlineBtn = document.getElementById('inlineScrapeUrlBtn');
+        btn.disabled = true; btn.textContent = 'Mining...';
+        if (inlineBtn) { inlineBtn.disabled = true; inlineBtn.textContent = 'Mining...'; }
+        setScrapeStatus(`Fetching & cleaning HTML blocks from ${targetUrl}...`);
+
+        const base = state.apiUrl.replace(/\/+$/, '');
+        try {
+          const res = await fetch(`${base}/scrape-url`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: targetUrl, max_reviews: 300, max_pages: 8 })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'URL scrape failed');
+          if (Array.isArray(data.reviews)) state.reviews = data.reviews;
+          const cs = data.cleaning_summary || {};
+          setScrapeStatus(`Mined ${data.scraped_count} blocks from "${data.page_title}" (-${cs.noise_stripped_pct || 0}% HTML noise) · Total: ${state.reviews.length}.`);
+          renderCorpus();
+          await refreshCorpusMining();
+        } catch (err) {
+          // If backend offline, try browser CORS fallback
+          if (!state.apiOnline) {
+            try {
+              const normalizedUrl = targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`;
+              const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(normalizedUrl)}`;
+              const r = await fetch(proxyUrl);
+              if (!r.ok) throw new Error('Proxy fetch failed');
+              const htmlText = await r.text();
+              const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+              doc.querySelectorAll('script,style,noscript,svg,nav,header,footer,aside').forEach(el => el.remove());
+              const pageTitle = (doc.title || new URL(normalizedUrl).hostname).slice(0, 60);
+              const blocks = Array.from(doc.querySelectorAll('p, li, blockquote'))
+                .map(el => (el.textContent || '').replace(/\s+/g, ' ').trim())
+                .filter(t => t.length >= 55)
+                .slice(0, 30);
+              const seen = new Set(state.reviews.map(x => x.text.slice(0, 80).toLowerCase()));
+              let added = 0;
+              blocks.forEach((blk, idx) => {
+                const txt = blk.slice(0, 340);
+                const key = txt.slice(0, 80).toLowerCase();
+                if (seen.has(key)) return;
+                seen.add(key);
+                const pred = localPredict(txt);
+                state.reviews.unshift({
+                  id: `cors_web_${idx}_${Date.now()}`,
+                  brand: inferBrandClient(`${pageTitle} ${txt}`),
+                  device: pageTitle.slice(0, 40),
+                  source: `Web · ${new URL(normalizedUrl).hostname}`,
+                  label: pred.label === 'Positive' ? 1 : 0,
+                  aspects: pred.aspects,
+                  text: txt,
+                  live: true
+                });
+                added++;
+              });
+              setScrapeStatus(`Mined ${added} cleaned blocks from "${pageTitle}" · Total: ${state.reviews.length}.`);
+              renderCorpus();
+              await refreshCorpusMining();
+            } catch {
+              setScrapeStatus(err.message || 'Could not scrape that URL directly; backend scraping unavailable.');
+            }
+          } else {
+            setScrapeStatus(err.message || 'Could not scrape that URL.');
+          }
+        } finally {
+          btn.disabled = false; btn.textContent = 'Scrape URL';
+          if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.textContent = 'Scrape URL'; }
         }
       }
 
@@ -1153,21 +1690,32 @@
         });
       });
 
-      document.querySelectorAll('.brand-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          state.selectedBrand = pill.getAttribute('data-brand');
-          document.querySelectorAll('.brand-pill').forEach(p => {
-            const active = p === pill;
-            p.className = active
-              ? 'brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-ink)] bg-[var(--cta-bg)] text-[var(--cta-text)]'
-              : 'brand-pill px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-soft)] bg-[var(--card-bg)]';
-          });
-          renderCorpus();
+      function setActiveBrand(brand) {
+        state.selectedBrand = brand;
+        document.querySelectorAll('.brand-pill, .inline-brand-pill').forEach(p => {
+          const active = p.getAttribute('data-brand') === brand;
+          const baseCls = p.classList.contains('inline-brand-pill') ? 'inline-brand-pill' : 'brand-pill';
+          p.className = active
+            ? `${baseCls} px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-ink)] bg-[var(--cta-bg)] text-[var(--cta-text)]`
+            : `${baseCls} px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--border-soft)] bg-[var(--card-bg)]`;
         });
+        renderCorpus();
+      }
+
+      document.querySelectorAll('.brand-pill, .inline-brand-pill').forEach(pill => {
+        pill.addEventListener('click', () => setActiveBrand(pill.getAttribute('data-brand')));
       });
 
       corpusSearchInput.addEventListener('input', () => {
         state.searchQuery = corpusSearchInput.value;
+        const inlineSearch = document.getElementById('inlineSearchInput');
+        if (inlineSearch) inlineSearch.value = state.searchQuery;
+        renderCorpus();
+      });
+
+      document.getElementById('inlineSearchInput').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        corpusSearchInput.value = state.searchQuery;
         renderCorpus();
       });
 
@@ -1175,67 +1723,17 @@
         state.showBatchAudit = true;
         renderCorpus();
       });
-
-      document.getElementById('scrapeLiveBtn').addEventListener('click', async () => {
-        const btn = document.getElementById('scrapeLiveBtn');
-        btn.disabled = true;
-        btn.textContent = 'Scraping...';
-        scrapeNotice.classList.remove('hidden');
-        scrapeNotice.textContent = 'Scraping all mobile review feeds & cleaning text...';
-        const base = state.apiUrl.replace(/\/+$/, '');
-        try {
-          const res = await fetch(`${base}/scrape`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ limit_per_brand: 30, scrape_all: true })
-          });
-          if (!res.ok) throw new Error('Scrape failed');
-          const data = await res.json();
-          if (Array.isArray(data.reviews)) state.reviews = data.reviews;
-          scrapeNotice.textContent = `Scraped ${data.scraped_count} fresh reviews (${data.source_mode}) · Total: ${state.reviews.length}.`;
-          renderCorpus();
-        } catch {
-          scrapeNotice.textContent = 'Start FastAPI backend (uvicorn app:app --port 8000) to enable live scraping.';
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Scrape All';
-        }
+      document.getElementById('inlineBatchAuditBtn').addEventListener('click', () => {
+        state.showBatchAudit = true;
+        renderCorpus();
       });
 
-      document.getElementById('scrapeUrlBtn').addEventListener('click', async () => {
-        const urlInput = document.getElementById('scrapeUrlInput');
-        const btn = document.getElementById('scrapeUrlBtn');
-        const targetUrl = urlInput.value.trim();
-        if (!targetUrl) {
-          scrapeNotice.classList.remove('hidden');
-          scrapeNotice.textContent = 'Paste a website URL (e.g. https://www.gsmarena.com/...) to scrape.';
-          urlInput.focus();
-          return;
-        }
-        btn.disabled = true;
-        btn.textContent = 'Mining...';
-        scrapeNotice.classList.remove('hidden');
-        scrapeNotice.textContent = `Fetching & cleaning HTML blocks from ${targetUrl}...`;
-        const base = state.apiUrl.replace(/\/+$/, '');
-        try {
-          const res = await fetch(`${base}/scrape-url`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: targetUrl, max_reviews: 30 })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || 'URL scrape failed');
-          if (Array.isArray(data.reviews)) state.reviews = data.reviews;
-          const cs = data.cleaning_summary || {};
-          scrapeNotice.textContent = `Mined ${data.scraped_count} blocks from "${data.page_title}" (-${cs.noise_stripped_pct || 0}% HTML noise) · Total: ${state.reviews.length}.`;
-          renderCorpus();
-        } catch (err) {
-          scrapeNotice.textContent = err.message || 'Could not scrape that URL.';
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Scrape URL';
-        }
-      });
+      document.getElementById('scrapeLiveBtn').addEventListener('click', () => runScrapeAll({ silent: false }));
+      document.getElementById('inlineScrapeAllBtn').addEventListener('click', () => runScrapeAll({ silent: false }));
+
+      document.getElementById('scrapeUrlBtn').addEventListener('click', () => runScrapeUrl(document.getElementById('scrapeUrlInput').value));
+      document.getElementById('inlineScrapeUrlBtn').addEventListener('click', () => runScrapeUrl(document.getElementById('inlineScrapeUrlInput').value));
+      document.getElementById('inlineMineBtn').addEventListener('click', refreshCorpusMining);
 
       function updateCounters() {
         const val = reviewInput.value;
@@ -1304,6 +1802,193 @@
       renderCorpus();
       checkHealth();
     })();
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // Procedural 3D phone back that restyles itself to the brand named in the review box.
+    const MODELS = {
+      generic: { label: 'Your phone', frame: 0xb8bcc2, glass: 0xe6eadf, cam: 'stack' },
+      samsung: { label: 'Samsung Galaxy', frame: 0x9a9ea6, glass: 0xc3ccd9, cam: 'stack' },
+      apple:   { label: 'Apple iPhone', frame: 0x8f8a82, glass: 0xdcd5c9, cam: 'square' },
+      pixel:   { label: 'Google Pixel', frame: 0xb7bcbf, glass: 0xb9d0c4, cam: 'bar' },
+      oneplus: { label: 'OnePlus', frame: 0xaab0ac, glass: 0x1f5a45, cam: 'round' },
+      xiaomi:  { label: 'Xiaomi', frame: 0x9da0a6, glass: 0x1b1c21, cam: 'big' },
+      nothing: { label: 'Nothing Phone', frame: 0xc9ccd0, glass: 0xf4f4f2, cam: 'pair' },
+    };
+    const DETECT = [
+      ['apple', /iphone|\bapple\b|\bios\b|ipados/i],
+      ['samsung', /galaxy|samsung|one ui|\bs2\d\b|z fold|z flip/i],
+      ['pixel', /pixel\s?\d|\bpixel\b(?! (?:density|count|peeping))|google tensor/i],
+      ['oneplus', /one ?plus|oxygenos/i],
+      ['xiaomi', /xiaomi|redmi|\bpoco\b|hyperos|miui/i],
+      ['nothing', /nothing phone|nothing os|glyph/i],
+    ];
+    // Brand mentioned most often wins (ties go to the earlier entry), so "Galaxy ... vs iPhone" picks Galaxy.
+    const detect = t => {
+      let best = null, top = 0;
+      for (const [k, re] of DETECT) {
+        const n = (t.match(new RegExp(re.source, 'gi')) || []).length;
+        if (n > top) { top = n; best = k; }
+      }
+      return best;
+    };
+
+    const canvas = document.getElementById('phoneCanvas');
+    const label = document.getElementById('phoneLabel');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { canvas.remove(); }
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      const scene = new THREE.Scene();
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+      const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+      camera.position.set(0, 0, 6.2);
+      const key = new THREE.DirectionalLight(0xffffff, 1.4);
+      key.position.set(-2, 3, 4);
+      scene.add(key);
+
+      const W = 0.78, H = 1.6, D = 0.09, Z = D / 2;
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0xa9adb3, metalness: 1, roughness: 0.2 });
+      const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x07090d, roughness: 0.08, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.03 });
+      const coreMat = new THREE.MeshStandardMaterial({ color: 0x2b3a66, metalness: 0.8, roughness: 0.15, emissive: 0x0a1230 });
+      const lens = (x, y, r = 1) => {
+        const g = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.078 * r, 0.08 * r, 0.035, 48), ringMat);
+        const l = new THREE.Mesh(new THREE.CylinderGeometry(0.062 * r, 0.062 * r, 0.042, 48), lensMat);
+        const core = new THREE.Mesh(new THREE.CircleGeometry(0.028 * r, 32), coreMat);
+        ring.rotation.x = l.rotation.x = Math.PI / 2;
+        core.position.z = 0.022;
+        g.add(ring, l, core);
+        g.position.set(x, y, Z + 0.03);
+        return g;
+      };
+      const plate = (w, h, rad, color, x, y, z = 0.03, round = false) => {
+        const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, metalness: 0.2, clearcoat: 1 });
+        const m = round
+          ? new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, z, 64), mat)
+          : new THREE.Mesh(new RoundedBoxGeometry(w, h, z, 4, rad), mat);
+        if (round) m.rotation.x = Math.PI / 2;
+        m.position.set(x, y, Z + 0.008);
+        return m;
+      };
+      const flash = (x, y) => {
+        const f = new THREE.Mesh(new THREE.CircleGeometry(0.022, 24), new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0x6b5a2a, roughness: 0.3 }));
+        f.position.set(x, y, Z + 0.025);
+        return f;
+      };
+
+      function buildPhone(spec) {
+        const phone = new THREE.Group();
+        const frame = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 6, spec.cam === 'square' ? 0.07 : 0.1),
+          new THREE.MeshStandardMaterial({ color: spec.frame, metalness: 1, roughness: 0.28 }));
+        const glass = new THREE.Mesh(new RoundedBoxGeometry(W - 0.03, H - 0.03, 0.012, 6, 0.085),
+          new THREE.MeshPhysicalMaterial({ color: spec.glass, roughness: 0.42, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.18, sheen: 0.4 }));
+        glass.position.z = Z - 0.004;
+        phone.add(frame, glass);
+        const dark = 0x15171b, light = 0xd5d9cf;
+        switch (spec.cam) {
+          case 'stack':
+            phone.add(lens(-0.22, 0.62), lens(-0.22, 0.42), lens(-0.22, 0.22), flash(-0.08, 0.52));
+            break;
+          case 'square':
+            phone.add(plate(0.4, 0.4, 0.09, spec.glass, -0.16, 0.56), lens(-0.26, 0.66, 0.95), lens(-0.26, 0.46, 0.95), lens(-0.06, 0.56, 0.95), flash(-0.06, 0.7));
+            break;
+          case 'bar':
+            phone.add(plate(W - 0.03, 0.2, 0.0, dark, 0, 0.5), lens(-0.14, 0.5, 1.05), lens(0.1, 0.5, 1.05), flash(0.26, 0.5));
+            break;
+          case 'round':
+            phone.add(plate(0.5, 0.5, 0, dark, -0.1, 0.52, 0.03, true), lens(-0.22, 0.62, 0.9), lens(-0.22, 0.42, 0.9), lens(-0.02, 0.52, 0.9), flash(0.03, 0.7));
+            break;
+          case 'big':
+            phone.add(plate(0.56, 0.56, 0, dark, -0.06, 0.5, 0.03, true), lens(-0.18, 0.62, 1.05), lens(-0.18, 0.38, 1.05), lens(0.06, 0.5, 1.05), flash(-0.06, 0.74));
+            break;
+          case 'pair':
+            phone.add(lens(-0.2, 0.62, 0.95), lens(-0.2, 0.42, 0.95), flash(-0.06, 0.52));
+            [0.1, -0.05, -0.2, -0.35].forEach(y => {
+              const g = new THREE.Mesh(new RoundedBoxGeometry(0.4, 0.016, 0.004, 2, 0.006), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdddddd, roughness: 0.3 }));
+              g.position.set(0, y, Z + 0.004);
+              phone.add(g);
+            });
+            break;
+        }
+        const btn = new THREE.MeshStandardMaterial({ color: 0xa9adb3, metalness: 1, roughness: 0.3 });
+        [[0.2, 0.3], [-0.05, 0.12], [-0.3, 0.12]].forEach(([y, h], i) => {
+          const b = new THREE.Mesh(new RoundedBoxGeometry(0.02, h, 0.03, 2, 0.01), btn);
+          b.position.set(i === 0 ? W / 2 + 0.006 : -W / 2 - 0.006, y, 0);
+          phone.add(b);
+        });
+        phone.scale.setScalar(1.2);
+        return phone;
+      }
+
+      let phone, current = '', pop = 1, running = false;
+      function setModel(key) {
+        if (key === current) return;
+        current = key;
+        if (phone) scene.remove(phone);
+        phone = buildPhone(MODELS[key]);
+        scene.add(phone);
+        pop = 0;
+        if (label) label.textContent = MODELS[key].label;
+      }
+      setModel('generic');
+
+      // Follow the review box: detect the brand as the user types or picks a sample.
+      const input = document.getElementById('reviewInput');
+      let last = '';
+      setInterval(() => {
+        if (!input || input.value === last) return;
+        last = input.value;
+        const k = detect(last);
+        if (k) setModel(k);
+      }, 300);
+
+      // Sample chips carry no brand in their text, so map them directly.
+      const CHIP = { s25: 'samsung', iphone16: 'apple', pixel10: 'pixel', oneplus11: 'oneplus' };
+      document.querySelectorAll('.sample-chip').forEach(c => c.addEventListener('click', () => {
+        if (CHIP[c.dataset.sample]) { setModel(CHIP[c.dataset.sample]); last = input.value; }
+      }));
+
+      let mx = 0, my = 0, tw = 0, th = 0, baseY = 0;
+      addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+      const resize = () => {
+        const w = innerWidth, h = innerHeight, wide = w >= 1000;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        baseY = wide ? -0.05 : 0.2;
+        baseX = wide ? 1.85 : 0;
+        canvas.style.opacity = wide ? '0.92' : '0.28';
+        if (label) label.style.display = wide ? '' : 'none';
+      };
+      let baseX = 0;
+      addEventListener('resize', resize); resize();
+      const clock = new THREE.Clock();
+      const frameFn = () => {
+        const t = clock.getElapsedTime();
+        tw += ((reduce ? 0 : mx * 0.6) - tw) * 0.05;
+        th += ((reduce ? 0 : my * 0.4) - th) * 0.05;
+        pop = Math.min(1, pop + 0.04);
+        const ease = 1 - Math.pow(1 - pop, 3);
+        phone.scale.setScalar(1.2 * (0.8 + 0.2 * ease));
+        phone.rotation.y = (reduce ? -0.35 : Math.sin(t * 0.45) * 0.5 - 0.3) + tw + (1 - ease) * 1.6;
+        phone.rotation.x = th + (reduce ? 0 : Math.sin(t * 0.3) * 0.05);
+        phone.position.set(baseX, baseY + (reduce ? 0 : Math.sin(t * 0.8) * 0.04), 0);
+        renderer.render(scene, camera);
+        if (!document.hidden) requestAnimationFrame(frameFn); else running = false;
+      };
+      const start = () => { if (!running) { running = true; frameFn(); } };
+      start();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+    }
   </script>
 </body>
 </html>

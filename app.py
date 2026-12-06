@@ -1,9 +1,13 @@
 import asyncio
+import hashlib
+import json
 import html
+import logging
 import ipaddress
 import re
 import socket
 import xml.etree.ElementTree as ET
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, List, Optional
 from urllib.parse import urlparse
@@ -11,22 +15,39 @@ from urllib.parse import urlparse
 import httpx
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 
+
+async def _startup_scrape():
+    try:
+        await scrape_live_reviews(ScrapeRequest(limit_per_brand=50, scrape_all=True))
+    except Exception:
+        logging.exception("startup scrape failed")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    task = asyncio.create_task(_startup_scrape())
+    yield
+    if not task.done():
+        task.cancel()
+
+
 app = FastAPI(
-    title="Halo Sense API",
+    title="Sonara API",
     description="Unified TF-IDF + Logistic Regression sentiment analyzer & multi-brand mobile review scraper",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -265,34 +286,70 @@ vectorizer = TfidfVectorizer(
     ngram_range=(1, 2),
     sublinear_tf=True,
     stop_words=CUSTOM_STOPWORDS,
-    min_df=1,
-    max_features=4000,
+    min_df=2,
+    max_features=60000,
 )
 classifier = LogisticRegression(C=2.4, max_iter=1000, class_weight="balanced")
 
+MAX_CORPUS = 2000
+for _r in SEED_REVIEWS:
+    _r["source"] = "Sample review"  # hand-written examples, not scraped
 corpus_reviews: List[Dict] = [{**r, "aspects": extract_aspects(r["text"])} for r in SEED_REVIEWS]
 val_accuracy_pct: float = 89.4
 
 
 def train_model() -> float:
+    """Train on the bundled Amazon review sample plus the phone-specific seed data (weighted up)."""
     global val_accuracy_pct
+    import csv
+    import numpy as np
+    from sklearn.model_selection import train_test_split
+
     texts = [r["text"] for r in SEED_REVIEWS] + [t for t, _ in EXTRA_TRAINING_PAIRS]
     labels = [r["label"] for r in SEED_REVIEWS] + [y for _, y in EXTRA_TRAINING_PAIRS]
-    X = vectorizer.fit_transform(texts)
-    classifier.fit(X, labels)
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    scores = cross_val_score(
-        LogisticRegression(C=2.4, max_iter=1000, class_weight="balanced"),
-        X,
-        labels,
-        cv=cv,
-        scoring="accuracy",
-    )
-    val_accuracy_pct = round(float(scores.mean()) * 100.0, 1)
+    weights = [5.0] * len(texts)  # phone-domain examples count more than generic ones
+    n_phone = len(texts)
+    ds = Path(__file__).parent / "data" / "amazon_reviews.csv"
+    if ds.exists():
+        with open(ds, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                texts.append(row["text"])
+                labels.append(int(row["label"]))
+                weights.append(1.0)
+    labels_a, weights_a = np.array(labels), np.array(weights)
+    X = vectorizer.fit_transform(texts)  # unsupervised vocab/idf only, so holding out rows afterwards is fair
+    classifier.fit(X, labels, sample_weight=weights)
+    val_accuracy_pct = 0.0
+    if len(texts) > n_phone:
+        # Honest accuracy: a probe model never sees the 20% held-out dataset rows.
+        idx = np.arange(n_phone, len(texts))
+        _, test_idx = train_test_split(idx, test_size=0.2, random_state=42, stratify=labels_a[idx])
+        train_mask = np.ones(len(texts), bool)
+        train_mask[test_idx] = False
+        probe = LogisticRegression(C=2.4, max_iter=1000, class_weight="balanced")
+        probe.fit(X[train_mask], labels_a[train_mask], sample_weight=weights_a[train_mask])
+        val_accuracy_pct = round(float(probe.score(X[test_idx], labels_a[test_idx])) * 100.0, 1)
     return val_accuracy_pct
 
 
 train_model()
+
+
+def _seed_initial_corpus() -> None:
+    existing_ids = {r["id"] for r in corpus_reviews}
+    for item in CURATED_FALLBACK_POOL:
+        if item["id"] in existing_ids:
+            continue
+        pred = predict_single(item["text"])
+        corpus_reviews.append(
+            {
+                **item,
+                "label": 1 if pred["label"] == "Positive" else 0,
+                "aspects": pred["aspects"],
+                "live": True,
+            }
+        )
+        existing_ids.add(item["id"])
 
 
 def predict_single(text: str) -> Dict:
@@ -354,7 +411,8 @@ class ScrapeRequest(BaseModel):
 class ScrapeUrlRequest(BaseModel):
     url: str = Field(..., min_length=8, max_length=2000)
     brand: Optional[str] = None
-    max_reviews: int = Field(default=30, ge=1, le=80)
+    max_reviews: int = Field(default=300, ge=1, le=1000)
+    max_pages: int = Field(default=8, ge=1, le=20)
 
 
 # =============================================================================
@@ -505,7 +563,7 @@ async def fetch_brand_posts(
         "limit": str(limit * 3),
     }
     user_agents = [
-        "HaloSenseResearchBot/1.0 (+https://github.com/halo-sense)",
+        "SonaraResearchBot/1.0",
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
     ]
     scraped: List[Dict] = []
@@ -593,7 +651,7 @@ async def fetch_rss_fallback(
         try:
             resp = await client.get(
                 url,
-                headers={"User-Agent": "HaloSense/1.0 (Mobile Review Aggregator)"},
+                headers={"User-Agent": "Sonara/1.0 (Mobile Review Aggregator)"},
                 timeout=4.5,
                 follow_redirects=True,
             )
@@ -612,7 +670,7 @@ async def fetch_rss_fallback(
                 if not any(kw in combined.lower() for kws in BRAND_KEYWORDS.values() for kw in kws):
                     continue
                 pred = predict_single(combined)
-                slug = re.sub(r"[^a-zA-Z0-9]+", "", guid)[-16:] or str(abs(hash(combined)) % 10**8)
+                slug = re.sub(r"[^a-zA-Z0-9]+", "", guid)[-16:] or hashlib.md5(combined.encode()).hexdigest()[:8]
                 items_out.append(
                     {
                         "id": f"rss_{slug}",
@@ -649,7 +707,9 @@ async def fetch_rss_fallback(
 
 def _validate_public_url(raw_url: str) -> str:
     url = raw_url.strip()
-    if not url.startswith(("http://", "https://")):
+    if "://" in url and not url.lower().startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="Only http:// and https:// URLs are supported.")
+    if not url.lower().startswith(("http://", "https://")):
         url = "https://" + url
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
@@ -687,6 +747,8 @@ def _extract_website_blocks(raw_html: str) -> Dict:
     if not raw_blocks:
         raw_blocks = re.split(r"(?:</p>|</div>|<br\s*/?>)", stripped_html, flags=re.IGNORECASE)
 
+    # Structured data: many review sites embed reviewBody in JSON-LD
+    raw_blocks = re.findall(r'"reviewBody"\s*:\s*"((?:[^"\\]|\\.)*)"', raw_html) + raw_blocks
     cleaned_blocks: List[str] = []
     seen = set()
     for blk in raw_blocks:
@@ -829,6 +891,28 @@ def compute_corpus_mining() -> Dict:
     }
 
 
+_seed_initial_corpus()
+
+CORPUS_FILE = Path(__file__).parent / "data" / "corpus.json"
+
+
+def _load_saved_corpus() -> None:
+    try:
+        saved = json.loads(CORPUS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    have = {r["id"] for r in corpus_reviews}
+    corpus_reviews.extend(r for r in saved if r.get("id") not in have)
+
+
+def _save_corpus() -> None:
+    live = [r for r in corpus_reviews if r.get("live")]
+    CORPUS_FILE.write_text(json.dumps(live), encoding="utf-8")
+
+
+_load_saved_corpus()
+
+
 # =============================================================================
 # API ROUTES
 # =============================================================================
@@ -837,7 +921,12 @@ async def serve_frontend():
     index_path = Path(__file__).parent / "index.html"
     if index_path.exists():
         return FileResponse(index_path)
-    return {"status": "ok", "service": "Halo Sense API", "docs": "/docs"}
+    return {"status": "ok", "service": "Sonara API", "docs": "/docs"}
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return Response(status_code=204)
 
 
 @app.get("/health")
@@ -935,6 +1024,8 @@ async def scrape_live_reviews(req: ScrapeRequest = Body(default_factory=ScrapeRe
                 if len(added) >= per_brand_limit * len(target_brands):
                     break
 
+    del corpus_reviews[MAX_CORPUS:]
+    _save_corpus()
     return {
         "scraped_count": len(added),
         "total_count": len(corpus_reviews),
@@ -944,28 +1035,103 @@ async def scrape_live_reviews(req: ScrapeRequest = Body(default_factory=ScrapeRe
     }
 
 
+_NEXT_RE = re.compile(
+    r"""<a(?=\s)[^>]*?href=["']([^"']+)["'][^>]*?(?:rel=["']next["']|aria-label=["'][^"']*next[^"']*["'])[^>]*>"""
+    r"""|<link(?=\s)[^>]*?rel=["']next["'][^>]*?href=["']([^"']+)["']"""
+    r"""|<a(?=\s)[^>]*?href=["']([^"']+)["'][^>]*>\s*(?:next|older|more)[^<]{0,12}<""",
+    re.IGNORECASE,
+)
+_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
+async def _fetch_page(client: httpx.AsyncClient, url: str) -> str:
+    last_err = None
+    for attempt in range(2):
+        try:
+            cur = url
+            for _ in range(5):
+                resp = await client.get(cur, headers=_HEADERS, timeout=10.0, follow_redirects=False)
+                if resp.status_code not in (301, 302, 303, 307, 308) or "location" not in resp.headers:
+                    break
+                cur = _validate_public_url(str(httpx.URL(cur).join(resp.headers["location"])))
+            else:
+                raise HTTPException(status_code=502, detail="Too many redirects.")
+            if resp.status_code >= 400:
+                raise HTTPException(status_code=502, detail=f"Website returned HTTP {resp.status_code}.")
+            return resp.text[:3_000_000]
+        except HTTPException:
+            raise
+        except Exception as exc:
+            last_err = f"{type(exc).__name__}: {exc or 'connection reset or timed out'}"
+            await asyncio.sleep(0.4 * (attempt + 1))
+    raise HTTPException(status_code=502, detail=f"Failed to fetch website ({last_err}).")
+
+
 @app.post("/scrape-url")
 async def scrape_website_url(req: ScrapeUrlRequest):
     safe_url = _validate_public_url(req.url)
     host = urlparse(safe_url).netloc
-    try:
-        async with httpx.AsyncClient() as client:
-            resp = await client.get(
-                safe_url,
-                headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                },
-                timeout=10.0,
-                follow_redirects=True,
-            )
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Failed to fetch website: {exc}")
 
-    if resp.status_code >= 400:
-        raise HTTPException(status_code=502, detail=f"Website returned HTTP {resp.status_code}.")
+    # Crawl up to max_pages pages (following "next" links) until max_reviews blocks are collected.
+    blocks: List[str] = []
+    seen_blocks = set()
+    seen_urls = set()
+    page_title = "Web Review Page"
+    raw_chars = 0
+    clean_chars = 0
+    pages = 0
+    cur_url: Optional[str] = safe_url
+    async with httpx.AsyncClient() as client:
+        while cur_url and pages < req.max_pages and len(blocks) < req.max_reviews:
+            seen_urls.add(cur_url)
+            try:
+                html_text = await _fetch_page(client, cur_url)
+            except HTTPException:
+                if pages == 0:
+                    raise
+                break
+            ex = _extract_website_blocks(html_text)
+            if pages == 0:
+                page_title = ex["page_title"]
+                if re.search(r"sign in|log in|turnstile|captcha|access denied|just a moment|robot|verify you", page_title, re.I) or not ex["blocks"]:
+                    raise HTTPException(
+                        status_code=422,
+                        detail=f"'{page_title}' is behind a login/bot check or renders reviews with JavaScript, so no reviews could be read. Try a page whose reviews are in plain HTML.",
+                    )
+            pages += 1
+            raw_chars += ex["cleaning_summary"]["raw_html_chars"]
+            for blk in ex["blocks"]:
+                sig = blk[:90].lower()
+                if sig not in seen_blocks:
+                    seen_blocks.add(sig)
+                    blocks.append(blk)
+                    clean_chars += len(blk)
+            m = _NEXT_RE.search(html_text)
+            nxt = next((g for g in m.groups() if g), None) if m else None
+            cur_url = None
+            if nxt:
+                cand = str(httpx.URL(safe_url).join(html.unescape(nxt)))
+                if cand not in seen_urls and urlparse(cand).netloc == urlparse(safe_url).netloc:
+                    try:
+                        cur_url = _validate_public_url(cand)
+                    except HTTPException:
+                        cur_url = None
 
-    extracted = _extract_website_blocks(resp.text)
+    extracted = {
+        "page_title": page_title,
+        "blocks": blocks,
+        "cleaning_summary": {
+            "pages_crawled": pages,
+            "raw_html_chars": raw_chars,
+            "extracted_blocks": len(blocks),
+            "cleaned_text_chars": clean_chars,
+            "noise_stripped_pct": round(max(0.0, (raw_chars - clean_chars) / raw_chars * 100.0), 1) if raw_chars else 0.0,
+        },
+    }
     existing_ids = {r["id"] for r in corpus_reviews}
     existing_texts = {r["text"][:80].lower() for r in corpus_reviews}
 
@@ -976,7 +1142,7 @@ async def scrape_website_url(req: ScrapeUrlRequest):
             continue
         pred = predict_single(block)
         brand = req.brand if req.brand in BRAND_SUBREDDITS else _infer_brand(f"{extracted['page_title']} {block}")
-        rev_id = f"web_{abs(hash(safe_url + block[:40])) % 10**9}_{idx}"
+        rev_id = f"web_{hashlib.md5((safe_url + block[:40]).encode()).hexdigest()[:9]}_{idx}"
         if rev_id in existing_ids:
             continue
         rev = {
@@ -994,6 +1160,8 @@ async def scrape_website_url(req: ScrapeUrlRequest):
         existing_texts.add(key)
         added.append(rev)
 
+    del corpus_reviews[MAX_CORPUS:]
+    _save_corpus()
     return {
         "url": safe_url,
         "page_title": extracted["page_title"],
