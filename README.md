@@ -1,6 +1,6 @@
 # Sonara — Multi-Brand Mobile Review Sentiment Analyzer
 
-Full-stack sentiment analysis web application built with **FastAPI + scikit-learn (TF-IDF + Logistic Regression)** and a single-file **Acid-Lime Editorial** frontend with an animated 4×4 Bayer dither background.
+Full-stack sentiment analysis web application built with **FastAPI + scikit-learn (TF-IDF + Logistic Regression)** and a single-file **Acid-Lime Editorial** frontend with an animated 4×4 Bayer dither background and a 3D phone (Three.js) that restyles itself to the brand named in the review.
 
 ## Project Structure
 - `index.html` — Mood-reactive frontend (Acid-Lime light & Acid-Noir dark themes, Bayer dither canvas, live scraper UI, batch audit, pipeline inspector)
@@ -8,6 +8,9 @@ Full-stack sentiment analysis web application built with **FastAPI + scikit-lear
 - `data/amazon_reviews.csv` — 14k-review Amazon sample (from the public `amazon_polarity` set) used for training, alongside the phone-specific seed reviews
 - `requirements.txt` — Python dependencies
 - `render.yaml` — Render deployment blueprint
+
+## Deploy
+GitHub cannot run the Python server. Deploy on [Render](https://render.com): New > Blueprint > pick this repo; `render.yaml` does the rest. The model trains at startup (~10s).
 
 ## Run Locally
 ```bash
